@@ -11,12 +11,14 @@ reg = linear_model.LinearRegression().fit(X,y)
 print(reg.score(X,y))
 print("Coef :",reg.coef_)
 
-print("Predict : ",reg.predict(np.array([3,6]).reshape(1,-1)))
+y_pred = reg.predict(X)
 
-print(len(X),len(y))
+# print("Predict : ",reg.predict(np.array([3,6]).reshape(1,-1)))
+
+# print(len(X),len(y))
 
 plt.scatter(X[:, 0], y, color='red')
-plt.plot(X[:,0],reg.predict(X),color='black',linewidth=3)
-plt.xlabel('Feature 0')
+plt.plot(np.sort(X[:,0]),reg.predict(X[np.argsort(X[:,0])]),color='black',linewidth=3)
+plt.xlabel('Feature')
 plt.ylabel('Target')
 plt.show()
