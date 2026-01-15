@@ -1,23 +1,30 @@
-from sklearn import linear_model
+from sklearn.linear_model import Ridge
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error
 import matplotlib.pyplot as plt
-import numpy as np
 
-X = np.array([0.00, 0.53, 1.05, 1.58, 2.11, 2.63, 3.16, 3.68, 4.21, 4.74, 5.26, 5.79, 6.32, 6.84, 7.37, 7.89, 8.42, 8.95, 9.47, 10.00]).reshape(-1, 1)
+# Load the Boston Housing dataset
+boston = load_diabetes()
 
-y = np.array([1.2, 2.1, 2.9, 4.0, 4.6, 5.5, 6.3, 7.1, 8.0, 8.9, 9.5, 10.4, 11.3, 12.0, 13.0, 13.9, 14.6, 15.5, 16.2, 17.1])
+# Split the data into training and test sets
+X_train, X_test, y_train, y_test = train_test_split(boston.data, boston.target, test_size=0.2, random_state=42)
 
-reg = linear_model.Ridge(alpha=0.5).fit(X, y)
+# Create a Lasso model with L1 regularization
+lasso = Ridge(alpha=0.1)
 
-print("R² score:", reg.score(X, y))
-print("Coef :", reg.coef_)
-print("Intercept :", reg.intercept_)
+# Train the model on the training data
+lasso.fit(X_train, y_train)
 
-# Predict values for X
-y_pred = reg.predict(X)
+# Make predictions on the test data
+y_pred = lasso.predict(X_test)
 
+# Calculate the mean squared error of the predictions
+mse = mean_squared_error(y_test, y_pred)
+print("Mean squared error:", mse)
 # Plot
-plt.scatter(X, y, color='red')
-plt.plot(X, y_pred, color='black', linewidth=3)
+plt.scatter(y_test, y_pred, color='blue')
+plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'k--', lw=3)
 plt.xlabel('Feature')
 plt.ylabel('Target')
 plt.show()
