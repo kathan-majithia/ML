@@ -8,11 +8,11 @@ iris = datasets.load_iris()
 X = iris.data[:,:2]
 y = (iris.target != 0) * 1
 
-plt.figure(figsize=(6,6))
-plt.scatter(X[y == 0][:,0],X[y == 0][:, 1],color='g',label='0')
-plt.scatter(X[y == 1][:,0],X[y == 1][:, 1],color='y',label='1')
-plt.legend()
-plt.show()
+# plt.figure(figsize=(6,6))
+# plt.scatter(X[y == 0][:,0],X[y == 0][:, 1],color='g',label='0')
+# plt.scatter(X[y == 1][:,0],X[y == 1][:, 1],color='y',label='1')
+# plt.legend()
+# plt.show()
 
 class LogisticRegression:
     def __init__(self,lr=0.01,num_iter=10000,fit_intercept=True,verbose=False):
@@ -20,6 +20,7 @@ class LogisticRegression:
         self.num_iter = num_iter
         self.fit_intercept = fit_intercept
         self.verbose = verbose
+        self.theta = None
         
     def __add_intercept(self,X):
         intercept = np.ones((X.shape[0],1))
@@ -44,7 +45,7 @@ class LogisticRegression:
             z = np.dot(X, self.theta)
             h = self.__sigmoid(z)
             loss = self.__loss(h,y)
-            if(self.verbose == True and i % 10000 = 0):
+            if(self.verbose == True and i % 10000 == 0):
                 print(f'Loss : {loss} \t')
                 
     def predict_prob(self,X):
@@ -54,3 +55,29 @@ class LogisticRegression:
     
     def predict(self,X):
         return self.predict_prob(X).round()
+    
+model = LogisticRegression(lr=0.1,num_iter=30000)
+
+model.fit(X,y)
+
+preds = model.predict(X)
+
+plt.figure(figsize=(10,6))
+plt.scatter(X[y == 0][:,0],X[y == 0][:,1],color='g',label='0')
+plt.scatter(X[y == 1][:,0],X[y == 1][:,1],color='y',label='1')
+
+plt.legend()
+
+x1_min, x1_max = X[:,0].min(), X[:,0].max()
+x2_min, x2_max = X[:,1].min(), X[:,1].max()
+
+xx1,xx2 = np.meshgrid(np.linspace(x1_min,x1_max),np.linspace(x2_min,x2_max))
+
+grid = np.c_[xx1.ravel(), xx2.ravel()]
+
+probs = model.predict_prob(grid).reshape(xx1.shape)
+
+
+plt.contour(xx1,xx2,probs,[0.5],linewidths=1,colors='red')
+plt.show()
+
