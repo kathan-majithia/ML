@@ -25,4 +25,12 @@ class LogisticRegression:
         intercept = np.ones((X.shape[0],1))
         return np.concatenate((intercept,X),axis=1)
     
+    def __sigmoid(self,z):
+        return 1 / (1 + np.exp(-z))
     
+    def __loss(self,h,y):
+        return (-y * np.log(h) - (1 - y) * np.log(1 - h)).mean()
+    
+    def fit(self,X,y):
+        if self.fit_intercept:
+            X = self.__add_intercept(X)
