@@ -33,7 +33,7 @@ class KNN:
                 dist = self._e_dis(x,x_train)
                 distances.append((dist,self.y_train[i]))
                 
-            distances.sort(key= lambda: x x[0])
+            distances.sort(key= lambda x :x[0])
             
             k_nn = distances[:self.k]
             
@@ -53,3 +53,17 @@ y_pred = knn.predict(X_test)
 accu = np.sum(y_pred == y_test) / len(y_test)
 
 print("Accuracy : ",accu)
+
+x_min,x_max = X[:,0].min() - 1,X[:,0].max() + 1
+y_min,y_max = X[:,1].min() - 1,X[:,1].max() + 1
+
+xx,yy = np.meshgrid(np.linspace(x_min,x_max,200),np.linspace(y_min,y_max,200))
+
+grid = np.c_[xx.ravel(), yy.ravel()]
+
+preds = knn.predict(grid)
+preds = preds.reshape(xx.shape)
+
+plt.contourf(xx,yy,preds,alpha=0.3)
+plt.scatter(X[:,0],X[:,1],c=y,edgecolors='k')
+plt.show()
