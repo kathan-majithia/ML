@@ -2,6 +2,7 @@ import numpy as np
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from collections import Counter
+from sklearn.metrics import confusion_matrix
 
 def gini(y):
     counts = np.bincount(y)
@@ -66,7 +67,7 @@ class DecisionTree:
         if not isinstance(node,dict):
             return node
         
-        if X[node["feature"] <= node["thres"]]:
+        if X[node["feature"]] <= node["thres"]:
             return self.predict_one(X,node["left"])
         else:
             return self.predict_one(X,node["right"])
@@ -74,3 +75,47 @@ class DecisionTree:
     def predict(self,X):
         return np.array([self.predict_one(x,self.tree) for x in X])
             
+class RandomForest:
+    def __init__(self,n_trees=10,max_depth=10):
+        self.n_trees = n_trees
+        self.max_depth = max_depth
+        self.trees = []
+        
+    def bootstrap(self,X,y):
+        idx = np.random.choice(len(X),len(X),replace=True)
+        return X[idx],y[idx]
+    
+    def fit(self,X,y):
+        self.trees = []
+        n_features = int(np.sqrt(X.shape[1]))
+        
+        for _ in range(self.n_trees):
+            Xs,ys = self.bootstrap(X,y)
+            tree = DecisionTree(max_depth=self.max_depth, n_features=n_features)
+            tree.fit(Xs,ys)
+            
+            self.trees.append(tree)
+            
+    def predict(self,X):
+        tree_preds = np.array([tree.predict(X) for tree in self.trees])
+        finals_preds = []
+        
+        for i in range(len(X)):
+            votes = Counter(tree_preds[:,i])
+            finals_preds.append(votes.most_common(1)[0][0])
+            
+        return np.array(finals_preds)
+    
+iris = load_iris()
+X,y = iris.data, iris.target
+
+X_train, X_test,y_train,y_test = train_test_split(X,y,test_size=0.2,random_state=42)
+
+rf = RandomForest(n_trees=15,max_depth=6)
+
+rf.fit(X_train,y_train)
+
+y_pred = rf.predict(X_test)
+
+print("Accuracy : ",np.mean(y_pred == y_test))
+print("Confusion Matrix \n",confusion_matrix(y_test,y_pred))
